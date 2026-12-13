@@ -36,8 +36,8 @@ stamps**, backed by a local SQLite database.
 | **World map**: countries coloured by how many items you hold |
 | ![Filter dialog](docs/screenshots/filters.png) |
 | **Filters**: continent, country, theme, grade, year and more |
-| ![PDF catalogue page](docs/screenshots/pdf-catalogue.png) | ![Tools > Check Images](docs/screenshots/check-images.png) |
-| **PDF catalogue**: one page of the exported catalogue | **Check Images**: unused image files and missing images |
+| ![PDF catalogue page](docs/screenshots/pdf-catalogue.png) |
+| **PDF catalogue**: one page of the exported catalogue |
 
 ## Download (no Python needed)
 
