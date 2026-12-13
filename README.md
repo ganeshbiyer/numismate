@@ -21,16 +21,24 @@ stamps**, backed by a local SQLite database.
 
 ## Screenshots
 
-| | |
-|---|---|
-| ![Main window: country tree and banknote grid](docs/screenshots/main-window.png) | ![Item editor](docs/screenshots/editor-window.png) |
-| **Main window**: continent → country tree and the thumbnail grid | **Item editor**: details, front and back images, Find |
-| ![Item editor: front image](docs/screenshots/editor-front-image.png) | ![Item editor: back image](docs/screenshots/editor-back-image.png) |
-| **Front image** | **Back image** |
-| ![World map coloured by items per country](docs/screenshots/world-map.png) | ![Filter dialog](docs/screenshots/filters.png) |
-| **World map**: countries coloured by how many items you hold | **Filters**: continent, country, theme, grade, year and more |
-| ![PDF catalogue page](docs/screenshots/pdf-catalogue.png) | ![Tools > Check Images](docs/screenshots/check-images.png) |
-| **PDF catalogue**: one page of the exported catalogue | **Check Images**: unused image files and missing images |
+| |
+|---|
+| ![Main window: country tree and banknote grid](docs/screenshots/main-window.png) |
+| **Main window**: continent → country tree and the thumbnail grid |
+| ![Item editor](docs/screenshots/editor-window.png) |
+| **Item editor**: details, front and back images, Find |
+| ![Item editor: front image](docs/screenshots/editor-front-image.png) | 
+| **Front image** | 
+| ![Item editor: back image](docs/screenshots/editor-back-image.png) |
+| **Back image** |
+| ![Collections > Postages](docs/screenshots/postages.png) |
+| **Postages Example**: manage Postages and Stamps (System Theme Aware) |
+| ![World map coloured by items per country](docs/screenshots/world-map.png) |
+| **World map**: countries coloured by how many items you hold |
+| ![Filter dialog](docs/screenshots/filters.png) |
+| **Filters**: continent, country, theme, grade, year and more |
+| ![PDF catalogue page](docs/screenshots/pdf-catalogue.png) |
+| **PDF catalogue**: one page of the exported catalogue |
 
 ## Download (no Python needed)
 
