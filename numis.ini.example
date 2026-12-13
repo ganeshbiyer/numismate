@@ -3,6 +3,6 @@
 [General]
 DB_NAME=Numis.db
 DB_PATH=.
-RES_PATH=Resources
+RES_PATH=resources
 FONT_SIZE=11
 IMAGE_RESIZE_PERCENT=40

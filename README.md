@@ -21,23 +21,16 @@ stamps**, backed by a local SQLite database.
 
 ## Screenshots
 
-<!-- Screenshots live in docs/screenshots/. Save each PNG under the file name
-     shown below (about 1600 px wide is plenty) and it appears here. -->
-
-| |
-|---|
-| ![Main window: country tree and banknote grid](docs/screenshots/main-window.png) |filpdf-catalouge
-| **Main window**: continent → country tree and the thumbnail grid |
-| ![Item editor with front and back images](docs/screenshots/editor-window.png) |
-| ![Item editor with front and back images](docs/screenshots/editor-front-image.png) |
-| ![Item editor with front and back images](docs/screenshots/editor-back-image.png) |
-| **Item editor**: details, front and back images, Find |
-| ![World map coloured by items per country](docs/screenshots/world-map.png) |
-| **World map**: countries coloured by how many items you hold |
-| ![Filter dialog](docs/screenshots/filters.png) |
-| **Filters**: continent, country, theme, grade, year and more |
-| ![PDF catalogue page](docs/screenshots/pdf-catalogue.png) |
-| **PDF catalogue**: one page of the exported catalogue |
+| | |
+|---|---|
+| ![Main window: country tree and banknote grid](docs/screenshots/main-window.png) | ![Item editor](docs/screenshots/editor-window.png) |
+| **Main window**: continent → country tree and the thumbnail grid | **Item editor**: details, front and back images, Find |
+| ![Item editor: front image](docs/screenshots/editor-front-image.png) | ![Item editor: back image](docs/screenshots/editor-back-image.png) |
+| **Front image** | **Back image** |
+| ![World map coloured by items per country](docs/screenshots/world-map.png) | ![Filter dialog](docs/screenshots/filters.png) |
+| **World map**: countries coloured by how many items you hold | **Filters**: continent, country, theme, grade, year and more |
+| ![PDF catalogue page](docs/screenshots/pdf-catalogue.png) | ![Tools > Check Images](docs/screenshots/check-images.png) |
+| **PDF catalogue**: one page of the exported catalogue | **Check Images**: unused image files and missing images |
 
 ## Download (no Python needed)
 
@@ -52,7 +45,7 @@ the [Releases](https://github.com/ganeshbiyer/Numismate/releases) page.
 The folder works like a source checkout: `Numis.db`, `numis.ini` and backups
 are created inside it, and nothing is written anywhere else. To upgrade,
 extract the new version and copy `Numis.db`, `numis.ini` and your images in
-`Resources/Currencies|Coins|Postages` across.
+`resources/Currencies|Coins|Postages` across.
 
 On macOS the build is not signed. The first time, right-click `Numismate`
 and choose Open, or run `xattr -dr com.apple.quarantine Numismate`.
@@ -96,7 +89,7 @@ python3 numis.py
 With no `numis.ini` yet, the **Settings** dialog opens, prefilled with:
 
 * Database folder: the app folder (`.`)
-* Resources folder: `Resources`
+* Resources folder: `resources`
 
 Click **Save** and the app creates a clean `Numis.db`, pre-filled with
 reference data (304 countries with their continents, grades, graders and
@@ -111,7 +104,7 @@ Numismate never writes its own files outside the folder it runs from.
 |---|---|
 | Settings | `numis.ini` (see `numis.ini.example`) |
 | Database | `Numis.db` (or the folder chosen in Settings) |
-| Item images | `Resources/Currencies`, `Resources/Coins`, `Resources/Postages` |
+| Item images | `resources/Currencies`, `resources/Coins`, `resources/Postages` |
 | Log | `numis.log` |
 | Database backups (before each schema upgrade, last 5 kept) | `Backup/` |
 | Temporary files (emptied on start and exit) | `.tmp/` |
@@ -123,19 +116,19 @@ so you can move or copy the whole folder.
 
 ## Database upgrades
 
-The schema is defined once in `Modules/db.py` and versioned with
+The schema is defined once in `modules/db.py` and versioned with
 `PRAGMA user_version`. On start-up any pending migration runs in a single
 transaction, after a backup copy is written to `Backup/`. If a migration
 fails, the database is left untouched and the app shows an error.
 
-To change the schema: update `SCHEMA` in `Modules/db.py`, then append a new
+To change the schema: update `SCHEMA` in `modules/db.py`, then append a new
 `_m00N_...` migration to `_MIGRATIONS` (never edit an existing one).
 
 ## Project layout
 
 ```
 numis.py              Main window and start-up
-Modules/
+modules/
   db.py               Schema, migrations, backups
   repository.py       All SQL: CRUD and lookups (rows are dicts by column name)
   config.py           Settings (numis.ini) with pydantic validation
@@ -148,10 +141,10 @@ Modules/
   workers.py          Background item loading
   event.py            Small publish/subscribe bus for refreshes
   scanner.py          Experimental document scanner (optional extra)
-Widgets/tree.py       Country tree widget
-UI/                   Qt Designer .ui files
-Resources/            Flags, icons, world map, seed data, item images
-App_Icons/            Application icons
+widgets/tree.py       Country tree widget
+ui/                   Qt Designer .ui files
+resources/            Flags, icons, world map, seed data, item images
+app_icons/            Application icons
 tests/                pytest suite (no display needed)
 ```
 

@@ -9,9 +9,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from Modules import db, image_audit, repository
-from Modules.config import Config, config
-from Modules.globals import CollectionFor
+from modules import db, image_audit, repository
+from modules.config import Config, config
+from modules.globals import CollectionFor
 
 
 @pytest.fixture(autouse=True)

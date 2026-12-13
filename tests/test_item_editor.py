@@ -14,9 +14,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from Modules import db, repository
-from Modules.config import Config, config
-from Modules.globals import Action, CollectionFor
+from modules import db, repository
+from modules.config import Config, config
+from modules.globals import Action, CollectionFor
 
 
 def _stub_module(name: str) -> types.ModuleType:
@@ -46,9 +46,9 @@ def editor_cls(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "PyQt6.uic", stubs["PyQt6.uic"])
     import PyQt6
     monkeypatch.setattr(PyQt6, "uic", stubs["PyQt6.uic"], raising=False)
-    for mod in ("Modules.common", "Modules.event", "Modules.item_editor"):
+    for mod in ("modules.common", "modules.event", "modules.item_editor"):
         monkeypatch.delitem(sys.modules, mod, raising=False)
-    item_editor = importlib.import_module("Modules.item_editor")
+    item_editor = importlib.import_module("modules.item_editor")
 
     class FakeEditor(item_editor.ItemEditor):
         COLLECTION_FOR = CollectionFor.Currency

@@ -37,8 +37,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from Modules.about import About
-from Modules.common import (
+from modules.about import About
+from modules.common import (
     build_items_dict,
     exportToCsv,
     get_flag,
@@ -48,22 +48,22 @@ from Modules.common import (
     import_countries_csv,
     set_icon,
 )
-from Modules.create_pdf import CreatePDF
-from Modules.db import MigrationError, createDb
-from Modules.event import subscribe, unsubscribe
-from Modules.filter import Filter
-from Modules.config import config
-from Modules.globals import CollectionFor, SortOrder
-from Modules.item import new_item, prepare_item
-from Modules.logger import logger, setup_logging
-from Modules.settings import Setting
-from Modules.map_data import country_for_iso, iso_counts, load_db_to_iso, unmapped
-from Modules.map_view import MapView
-from Modules.grid_layout import images_per_row
-from Modules.repository import Repository
-from Modules.master_data import ContinentDialog, GradeDialog, MaterialDialog
-from Modules.workers import ItemLoadRunnable, item_load_pool
-from Widgets.tree import Tree
+from modules.create_pdf import CreatePDF
+from modules.db import MigrationError, createDb
+from modules.event import subscribe, unsubscribe
+from modules.filter import Filter
+from modules.config import config
+from modules.globals import CollectionFor, SortOrder
+from modules.item import new_item, prepare_item
+from modules.logger import logger, setup_logging
+from modules.settings import Setting
+from modules.map_data import country_for_iso, iso_counts, load_db_to_iso, unmapped
+from modules.map_view import MapView
+from modules.grid_layout import images_per_row
+from modules.repository import Repository
+from modules.master_data import ContinentDialog, GradeDialog, MaterialDialog
+from modules.workers import ItemLoadRunnable, item_load_pool
+from widgets.tree import Tree
 
 
 class MainWindow(QMainWindow):
@@ -136,7 +136,7 @@ class MainWindow(QMainWindow):
         }
 
     def setup(self) -> None:
-        uic.loadUi("UI/numis.ui", self)
+        uic.loadUi("ui/numis.ui", self)
         self.showMaximized()
         self.setWindowTitle("Numismatics & Philately Collection")
 
@@ -669,7 +669,7 @@ class MainWindow(QMainWindow):
 
     # TODO - About Screen
     def actionCheck_Images_triggered(self) -> None:
-        from Modules.image_check import ImageCheckDialog
+        from modules.image_check import ImageCheckDialog
 
         collection = (
             self.collectionFor
@@ -766,12 +766,12 @@ if __name__ == "__main__":
     # window decoration stays crisp at any size.
     app_icon = QIcon()
     for _size in (16, 32, 48, 64, 128, 256, 512):
-        _icon_path = os.path.join(config.BASE_DIR, "App_Icons", f"numis-{_size}.png")
+        _icon_path = os.path.join(config.BASE_DIR, "app_icons", f"numis-{_size}.png")
         if os.path.exists(_icon_path):
             app_icon.addFile(_icon_path)
     if app_icon.isNull():
         # Fallback to single SVG if PNGs are missing
-        _svg_path = os.path.join(config.BASE_DIR, "App_Icons", "numis.svg")
+        _svg_path = os.path.join(config.BASE_DIR, "app_icons", "numis.svg")
         if os.path.exists(_svg_path):
             app_icon = QIcon(_svg_path)
     if not app_icon.isNull():
@@ -798,7 +798,7 @@ if __name__ == "__main__":
         return bool(config.RES_PATH) and os.path.isdir(config.RES_PATH)
 
     if not _paths_valid() and not _smoke:
-        # Prefilled with the app folder ("." for the DB, "Resources" for
+        # Prefilled with the app folder ("." for the DB, "resources" for
         # images); Save writes numis.ini, Close keeps those defaults.
         Setting(first_run=True).exec()
 

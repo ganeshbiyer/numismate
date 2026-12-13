@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from Modules import map_data  # noqa: E402
+from modules import map_data  # noqa: E402
 
 CODES = {"England": "GBR", "Scotland": "GBR", "Wales": "GBR", "India": "IND"}
 
@@ -44,7 +44,7 @@ def test_every_country_in_the_real_db_is_mapped_or_listed():
 def test_mapped_codes_exist_on_the_map():
     import re
 
-    html = (ROOT / "Resources" / "Maps" / "map.html").read_text(encoding="utf-8")
+    html = (ROOT / "resources" / "Maps" / "map.html").read_text(encoding="utf-8")
     shapes = set(re.findall(r'class="country" id="([A-Z]{3})"', html))
     missing = {c: i for c, i in map_data.load_db_to_iso().items() if i not in shapes}
     assert missing == {}

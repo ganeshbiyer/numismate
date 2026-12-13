@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Document scanner (Modules/scanner.py) - not needed for normal use.
+# Document scanner (modules/scanner.py) - not needed for normal use.
 scanner = [
     "opencv-python>=4.8",
     "numpy>=1.26",
@@ -38,7 +38,7 @@ dev = [
 # The app runs from its own folder (it keeps numis.ini, backups, etc. there),
 # so `pip install -e ".[dev]"` is used to install dependencies, not to
 # copy the app into site-packages.
-packages = ["Modules", "Widgets"]
+packages = ["modules", "widgets"]
 py-modules = ["numis"]
 
 [tool.ruff]
@@ -85,7 +85,7 @@ unfixable = ["F401", "F841"]
 "numis.py" = ["E402"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["Modules", "Widgets"]
+known-first-party = ["modules", "widgets"]
 
 [tool.mypy]
 python_version = "3.10"

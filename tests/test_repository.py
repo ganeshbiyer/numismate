@@ -10,10 +10,10 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from Modules import db, repository
-from Modules.config import Config, config
-from Modules.globals import CollectionFor
-from Modules.pdf_layout import build_filter
+from modules import db, repository
+from modules.config import Config, config
+from modules.globals import CollectionFor
+from modules.pdf_layout import build_filter
 
 
 @pytest.fixture(autouse=True)

@@ -65,7 +65,7 @@ Effort: S = under 2 hours, M = half a day, L = 1 to 2 days.
 ## P0: Critical
 
 ### ✅ DB-1 · Single source of truth for the schema, plus versioned migrations
-**Files:** `Modules/db.py`
+**Files:** `modules/db.py`
 
 **Problem:** the `CREATE TABLE` statements in `db.py` don't match the real `Numis.db`. On a fresh install:
 - `Coins` and `Currencies` get a `mintmark` column at index 6, and `is_commemorative`, `commer`, `sub_location`, `catalog_no` and so on are added at the end in a different order.
@@ -82,16 +82,16 @@ Your DB works only because you evolved it by hand.
 **Done when:** a fresh DB and your existing DB produce identical `PRAGMA table_info` output for every table.
 
 ### ✅ DB-2 · Read every row by column name, never by index
-**Files:** `Modules/common.py` (`get_item`, `execute_query`), `Modules/item_editor.py`, `item_coin.py`, `item_currency.py`, `item_postage.py`, `item.py`, `create_pdf.py`, `Modules/globals.py` (`TblNumis`, `TblCurrency`, `TblPostages`)
+**Files:** `modules/common.py` (`get_item`, `execute_query`), `modules/item_editor.py`, `item_coin.py`, `item_currency.py`, `item_postage.py`, `item.py`, `create_pdf.py`, `modules/globals.py` (`TblNumis`, `TblCurrency`, `TblPostages`)
 
 **Problem:** the grid uses dict rows from the repository, but the editors and PDF export use positional tuples through `TblNumis`. `TblNumis.catalog_no = 29`, but the `Coins` table has only 24 columns, so that index is out of range. Any schema drift silently puts data in the wrong fields.
 
 **Fix:** route `get_item` through `repository.get_by_id()` (dict rows), use `row["country"]` everywhere, then delete the `Tbl*` index classes.
 
-**Done when:** `grep -rn "Tbl[A-Z]" Modules` returns nothing.
+**Done when:** `grep -rn "Tbl[A-Z]" modules` returns nothing.
 
 ### ✅ DB-3 · Fix the Grades seed on a fresh DB
-**Files:** `Modules/db.py`
+**Files:** `modules/db.py`
 
 **Problem:** the table is created as `(grade, collection)`, then the seed insert uses `desc`. The insert fails with "table Grades has no column named desc", the error is caught and logged, and a new user gets **zero grades**. `desc` is also an SQL keyword and is unquoted in the inserts.
 
@@ -100,7 +100,7 @@ Your DB works only because you evolved it by hand.
 **Done when:** a fresh DB has 9 currency grades.
 
 ### ✅ DB-4 · Fix the Materials primary key mismatch
-**Files:** `Modules/db.py`, the migration
+**Files:** `modules/db.py`, the migration
 
 **Problem:** your DB has `PRIMARY KEY(material)`, while the code's fresh schema has `PRIMARY KEY(material, collection)`. "Paper" can't exist for both Currency and Postage, and `add_material()` silently returns False.
 
@@ -109,13 +109,13 @@ Your DB works only because you evolved it by hand.
 **Done when:** "Paper" can be added for Currency and Postage at the same time.
 
 ### ✅ PY-1 · Fix the `QWidget` NameError (crashes on Python 3.10 to 3.13)
-**Files:** `Modules/common.py`
+**Files:** `modules/common.py`
 
 **Problem:** `def set_icon(widget: QWidget, ...)` uses `QWidget`, which is never imported. Python 3.14 evaluates annotations lazily, so it works on your machine. On 3.10 to 3.13, importing the module raises `NameError` and the app won't start. `pyproject.toml` promises `>=3.10`.
 
 **Fix:** add `QWidget` to the import (or `from __future__ import annotations`). Test on Python 3.12.
 
-**Done when:** `python3.12 -c "import Modules.common"` succeeds.
+**Done when:** `python3.12 -c "import modules.common"` succeeds.
 
 ### ✅ ST-1 · Don't create the DB before the first-run Settings check
 **Files:** `numis.py`
@@ -127,7 +127,7 @@ Your DB works only because you evolved it by hand.
 **Done when:** a first launch with no `numis.ini` shows Settings before any file is created.
 
 ### ✅ BK-1 · Back up automatically before migrations
-**Files:** `Modules/db.py`
+**Files:** `modules/db.py`
 
 **Problem:** `ALTER TABLE ... DROP COLUMN` runs on every startup against your only copy of your collection data.
 
@@ -142,7 +142,7 @@ Your DB works only because you evolved it by hand.
 - Backups go to `Backup/`, temp files to `.tmp/` (emptied on start and exit), and QtWebEngine storage to `.webengine/` (memory HTTP cache, no persistent cookies). The Qt shader disk cache is disabled.
 - The launchers keep pip's cache in `.pip-cache/`.
 - `run.sh` no longer writes `~/.local/share/applications/Numis.desktop` automatically. It's opt-in with `--install-desktop` (`--remove-desktop` removes it).
-- Folder settings are stored **relative to the app folder** when they point inside it (`DB_PATH=.`, `RES_PATH=Resources`), so moving or re-extracting the folder never leaves `numis.ini` pointing at an old location. Folders outside the app folder stay absolute.
+- Folder settings are stored **relative to the app folder** when they point inside it (`DB_PATH=.`, `RES_PATH=resources`), so moving or re-extracting the folder never leaves `numis.ini` pointing at an old location. Folders outside the app folder stay absolute.
 - `numis.ini` is no longer shipped. With no settings, the Settings dialog opens prefilled with the app folder. On first run, Save continues straight into the app (no restart prompt).
 - Removed stale module-level copies of config values from `globals.py` (they kept old values after Settings changed them).
 - **Outside the app's control:** the desktop's own file-dialog history (KDE `recently-used.xbel`), and Chromium's `~/.pki/nssdb` on Linux, which QtWebEngine may create when the map opens.
@@ -165,7 +165,7 @@ Your DB works only because you evolved it by hand.
 - Added mappings: India, Hong Kong, Saint Lucia, Cayman Island, Wales, and territories mapped to their country (Azores and Madeira to Portugal, Hawaii to the USA, and others). Disputed or unrecognised states are deliberately left unmapped.
 
 ### Also fixed while doing P0
-- `import_countries_csv` checked a fixed path that doesn't exist (`Resources/Countries.csv`) instead of the selected file, so it always did nothing. It also inserted 2 values into the 4-column `Countries` table, using an f-string. It's now parameterized, with named columns.
+- `import_countries_csv` checked a fixed path that doesn't exist (`resources/Countries.csv`) instead of the selected file, so it always did nothing. It also inserted 2 values into the 4-column `Countries` table, using an f-string. It's now parameterized, with named columns.
 - `exportToCsv` default path was missing a separator (`/home/ganeshCurrencies.csv`).
 - After saving a **new** item, the editor's row stayed empty, so Edit and Delete in the same dialog failed. The row is now reloaded after every save.
 - `"desc"` is quoted in every Grades query.
@@ -176,7 +176,7 @@ Your DB works only because you evolved it by hand.
 ## P1: High
 
 ### ✅ PDF-1 · Parameterize the SQL in `create_pdf.py`
-**Files:** `Modules/create_pdf.py` (`currencies_to_pdf`, `process_currencies`)
+**Files:** `modules/create_pdf.py` (`currencies_to_pdf`, `process_currencies`)
 
 **Problem:** `f"country = '{self.country}'"` and `f'WHERE country="{country}"'` break on names like "Côte d'Ivoire" or a theme with an apostrophe. It's also the last raw-SQL path left in the app.
 
@@ -185,7 +185,7 @@ Your DB works only because you evolved it by hand.
 **Done when:** exporting a country or theme that contains `'` works.
 
 ### ✅ PDF-2 · Fix the page-count math and the empty-result crash
-**Files:** `Modules/create_pdf.py`
+**Files:** `modules/create_pdf.py`
 
 **Problem:** `numRec // 6` followed by a `round()` check always rounds down, so 7 notes print "1/1" on both pages. `currencies[0][2]` raises IndexError when a filter returns no rows.
 
@@ -194,7 +194,7 @@ Your DB works only because you evolved it by hand.
 **Done when:** 7 items print "1/2" and "2/2", and an empty filter shows a message instead of crashing.
 
 ### ✅ EV-1 · Stop event subscriptions from piling up
-**Files:** `Modules/event.py`, `numis.py` (`collection_triggered`)
+**Files:** `modules/event.py`, `numis.py` (`collection_triggered`)
 
 **Problem:** every time a collection opens (including the auto-open from the map), the app calls `subscribe()` again, and nothing ever unsubscribes. After opening and closing three times, one save rebuilds the tree three times.
 
@@ -203,7 +203,7 @@ Your DB works only because you evolved it by hand.
 **Done when:** one save means one tree refresh, however many times a collection was opened.
 
 ### ✅ MAP-1 · Compute map counts live from the DB
-**Files:** `numis.py` (`_load_country_counts`), `Resources/Maps/country_counts.json`
+**Files:** `numis.py` (`_load_country_counts`), `resources/Maps/country_counts.json`
 
 **Problem:** the counts come from a static JSON file that has already drifted: United Kingdom 3 vs 9 in the DB, Myanmar 6 vs 17, Sri Lanka 16 vs 20, Yemen 2 vs 8, Eswatini 2 vs 3.
 
@@ -212,7 +212,7 @@ Your DB works only because you evolved it by hand.
 **Done when:** adding a note changes the map color with no file edits.
 
 ### ✅ MAP-2 · Complete the country-to-ISO mapping
-**Files:** `Resources/Maps/country_codes.json`
+**Files:** `resources/Maps/country_codes.json`
 
 **Problem:** 33 DB countries have no ISO mapping. Some are historical (Yugoslavia, Zaire, Biafra), but some are simple gaps, like "Hongkong" (HKG) and "Somaliland".
 
@@ -224,20 +224,20 @@ Your DB works only because you evolved it by hand.
 > *Done:* the README was rewritten from the actual tree (first run, where files live, upgrades, layout, development), and DEPENDENCIES.md was updated. Screenshots still need adding (they can't be taken here).
 **Files:** `README.md`, `DEPENDENCIES.md`
 
-**Problem:** the README mentions `numis.cfg` (the app uses `numis.ini`), a theme setting (removed), a `New_Numis/` folder, `numis.png` and `logo.ico` at the root (icons live in `App_Icons/`), `.gitignore`, `.github/workflows/ci.yml`, `Unused/` and `tests/`. None of these exist. It also lists `googlesearch-python` but leaves out fpdf2 and PyQt6-WebEngine.
+**Problem:** the README mentions `numis.cfg` (the app uses `numis.ini`), a theme setting (removed), a `New_Numis/` folder, `numis.png` and `logo.ico` at the root (icons live in `app_icons/`), `.gitignore`, `.github/workflows/ci.yml`, `Unused/` and `tests/`. None of these exist. It also lists `googlesearch-python` but leaves out fpdf2 and PyQt6-WebEngine.
 
 **Fix:** regenerate the project tree from the actual repo, document `numis.ini`, add screenshots, and add a "First run" section.
 
 **Done when:** every path and file the README mentions exists.
 
 ### ✅ REPO-1 · Add `.gitignore`, remove personal and generated files
-> *Done:* `.gitignore`, `numis.ini.example`, empty image folders kept with `.gitkeep`. The package now ships **without** `Numis.db`, `numis.ini`, logs, `Numis.desktop`, the old `project.md` and your item images, so the first run creates a clean, seeded database (country list in `Resources/Seed/countries.csv`). **Still yours:** purge personal files from git history if they were ever pushed.
+> *Done:* `.gitignore`, `numis.ini.example`, empty image folders kept with `.gitkeep`. The package now ships **without** `Numis.db`, `numis.ini`, logs, `Numis.desktop`, the old `project.md` and your item images, so the first run creates a clean, seeded database (country list in `resources/Seed/countries.csv`). **Still yours:** purge personal files from git history if they were ever pushed.
 **Files:** repo root
 
 **Problem:** the archive contains `__pycache__/` (cpython-314), your personal `Numis.db` (your full collection), `numis.ini` and `Numis.desktop` with hardcoded `/run/media/ganesh/...` paths, and the stale `project.md`.
 
 **Fix:**
-- `.gitignore`: `__pycache__/`, `.venv/`, `Numis.db`, `numis.ini`, `numis.log*`, `Backup/`, `Resources/Currencies/`, `Resources/Coins/`, `Resources/Postages/` (your personal images), `Numis.desktop`.
+- `.gitignore`: `__pycache__/`, `.venv/`, `Numis.db`, `numis.ini`, `numis.log*`, `Backup/`, `resources/Currencies/`, `resources/Coins/`, `resources/Postages/` (your personal images), `Numis.desktop`.
 - Ship `numis.ini.example` and a small sample DB (or let the first run seed one).
 - Remove `Numis.desktop`, since `run.sh` already generates it.
 - If any of these were ever committed, purge them from history (`git filter-repo`).
@@ -288,9 +288,9 @@ Your DB works only because you evolved it by hand.
 **Fix:** a 150 ms single-shot `QTimer`. Rebuild only when `imagesPerRow` actually changes, and otherwise re-flow the existing widgets. Call `super()`.
 
 ### ✅ DB-5 · Close SQLite connections properly
-**Done 2026-12-13:** every connection goes through `Modules/dbconn.py` (commit, rollback on error, always close, `foreign_keys=ON`, 10 s busy timeout). `common.py` no longer opens its own. WAL was left off on purpose: it adds `-wal`/`-shm` files beside `Numis.db`, and copying `Numis.db` alone while the app runs could then miss recent changes. A single-user app gains little from it.
+**Done 2026-12-13:** every connection goes through `modules/dbconn.py` (commit, rollback on error, always close, `foreign_keys=ON`, 10 s busy timeout). `common.py` no longer opens its own. WAL was left off on purpose: it adds `-wal`/`-shm` files beside `Numis.db`, and copying `Numis.db` alone while the app runs could then miss recent changes. A single-user app gains little from it.
 
-**Files:** `Modules/repository.py`, `Modules/common.py`, `Modules/db.py`
+**Files:** `modules/repository.py`, `modules/common.py`, `modules/db.py`
 
 **Problem:** `with sqlite3.connect(...)` commits but doesn't close the connection. `_check_and_create_tables` never closes its connection. `_exec()` returns a cursor whose connection is already out of scope.
 
@@ -299,21 +299,21 @@ Your DB works only because you evolved it by hand.
 ### ✅ DB-6 · Use `lastrowid` instead of `SELECT max(id)`
 **Done 2026-12-13:** `get_next_id()` (max(id)+1) is gone. All three editors save through `repository.insert/update/delete` with named columns (Postages used a positional `INSERT ... VALUES`). A new item is inserted first so the DB assigns the id, then its images are copied under that id. Coins no longer reset `is_commemorative` and `catalog_no` on every edit (they had no fields in the form).
 
-**Files:** `Modules/repository.py` (`insert`), and the editor `_insert` methods that use their own SQL
+**Files:** `modules/repository.py` (`insert`), and the editor `_insert` methods that use their own SQL
 
 **Fix:** `cur = con.execute(...); return cur.lastrowid`. Move the per-editor INSERT and UPDATE SQL (`item_coin.py` and the others) onto `repository.insert()` and `update()`.
 
 ### ✅ CFG-1 · Remove import-time config snapshots
 **Done 2026-12-13:** removed `IMAGE_DIR_FOR`, the editors' `IMAGE_PATH` class attributes, `globals.IMAGE_RESIZE_PERCENT/BASE_DIR/ICON_PATH/COUNTRY_CSV`, and the `resize_image` default argument (read once at import). Image folders come from `image_dir_for()` at call time. Changing the database folder still needs a restart, because the DB is opened and migrated at startup.
 
-**Files:** `Modules/globals.py` (`DATABASE`, `DB_PATH`, `RES_PATH` and other module-level copies), `Modules/workers.py` (`IMAGE_DIR_FOR`)
+**Files:** `modules/globals.py` (`DATABASE`, `DB_PATH`, `RES_PATH` and other module-level copies), `modules/workers.py` (`IMAGE_DIR_FOR`)
 
 **Fix:** read `config.X` at call time and delete the copies. Then Settings changes might not even need a restart.
 
 ### ✅ CFG-2 · Clean up `numis.ini` keys and the theme leftovers
 **Done 2026-12-13:** `THEME_MODE`, `DEFAULT_THEME` and `resolved_theme` are removed from `numis.ini` on load. `save()` was already single. `run.sh` sets `QT_QPA_PLATFORMTHEME=kde` only when `XDG_CURRENT_DESKTOP` contains KDE, and never overrides a value you set yourself. Removed the duplicate `IMAGE_RESIZE_PERCENT`.
 
-**Files:** `Modules/config.py`, `numis.ini`, `run.sh`
+**Files:** `modules/config.py`, `numis.ini`, `run.sh`
 
 **Problem:** `numis.ini` has `THEME_MODE`, `DEFAULT_THEME` and `resolved_theme`, which `AppConfig` no longer knows. `Config.save()` is defined twice. `run.sh` forces `QT_QPA_PLATFORMTHEME=kde`, which is wrong on GNOME, Windows and macOS. `globals.IMAGE_RESIZE_PERCENT = 40` duplicates the configurable value.
 
@@ -339,23 +339,23 @@ Your DB works only because you evolved it by hand.
 **Fix:** `CREATE INDEX IF NOT EXISTS idx_<table>_country ON <table>(country, continent)` for all 3 tables. Cheap, and it speeds up the tree and the grid as the collection grows.
 
 ### ✅ IMG-1 · Generate thumbnails in one place only
-**Done 2026-12-13:** thumbnails are made only by the background loader (and when an image is saved). The grid widgets just load the thumbnail if it exists. `resize_image` moved to the Qt-free `Modules/thumbnails.py`.
+**Done 2026-12-13:** thumbnails are made only by the background loader (and when an image is saved). The grid widgets just load the thumbnail if it exists. `resize_image` moved to the Qt-free `modules/thumbnails.py`.
 
-**Files:** `Modules/item.py` (`prepare_*_widget`), `Modules/workers.py`
+**Files:** `modules/item.py` (`prepare_*_widget`), `modules/workers.py`
 
 **Problem:** the worker generates thumbnails, and the GUI-thread widget builders check and generate them again.
 
 **Fix:** keep it in the worker. The widget only loads the file if it exists.
 
 ### ✅ IMG-2 · Clean up orphaned images
-**Done 2026-12-13:** new **Tools > Check Images…** lists image files no item uses (delete selected) and items whose image file is missing (relink to a file, or remove the reference). If most images look missing it warns that the Resources folder in Settings is probably wrong. Deleting never removes a file another item still uses.
+**Done 2026-12-13:** new **Tools > Check Images…** lists image files no item uses (delete selected) and items whose image file is missing (relink to a file, or remove the reference). If most images look missing it warns that the resources folder in Settings is probably wrong. Deleting never removes a file another item still uses.
 
 **Fix:** add a Tools menu entry that lists image files no DB row points to, and DB rows whose image files are missing (3 currencies have no front image), with options to delete or relink.
 
 ### ✅ PDF-3 · PDF export for Coins and Postages (currently empty stubs)
 **Done 2026-12-13:** one layout for all three (`PDF_SPECS` and `detail_lines()` in `pdf_layout.py`): coins use 35x35 mm boxes with grade, grader, commemorative and catalogue; stamps use 45x35 mm with card/envelope/set, theme and material. Pictures keep their proportions instead of being stretched. The PDF button always opened the Currency export; it now opens the active collection's.
 
-**Files:** `Modules/create_pdf.py`
+**Files:** `modules/create_pdf.py`
 
 **Problem:** `coins_to_pdf()` and `postages_to_pdf()` are just `pass`, but the PDF button is active in all three collections. Clicking it in Coins or Postages does nothing, with no message.
 
@@ -364,7 +364,7 @@ Your DB works only because you evolved it by hand.
 ### ✅ SRCH-1 · Make the "Find" search robust
 **Done 2026-12-13:** Find always shows Open on Numista (coins, banknotes), Open on Colnect (all three) and Open Google search. Google results load in a background thread with an 8 s timeout and a clear note when blocked, so the dialog no longer freezes. Find in Currencies did nothing before; it now works. The query used literal `+` signs, which were encoded as `%2B`.
 
-**Files:** `Modules/search.py`
+**Files:** `modules/search.py`
 
 **Problem:** `googlesearch-python` scrapes Google and gets blocked often.
 

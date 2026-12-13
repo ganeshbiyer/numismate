@@ -79,7 +79,7 @@ cat > "$DESKTOP_FILE" << EOF
 Name=Numismate
 Comment=Numismatic & Philately Collection Manager
 Exec=$SCRIPT_DIR/.venv/bin/python $SCRIPT_DIR/numis.py
-Icon=$SCRIPT_DIR/App_Icons/numis.svg
+Icon=$SCRIPT_DIR/app_icons/numis.svg
 Path=$SCRIPT_DIR/
 Type=Application
 Categories=Office;

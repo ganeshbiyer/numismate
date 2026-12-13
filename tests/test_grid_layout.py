@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from Modules.grid_layout import images_per_row
+from modules.grid_layout import images_per_row
 
 
 def test_images_per_row():
@@ -21,7 +21,7 @@ def test_never_zero_columns():
 
 
 def test_item_caption():
-    from Modules.grid_layout import item_caption
+    from modules.grid_layout import item_caption
     assert item_caption(10, "Rupees", 1990, 2, "P-12") == "10 Rupees (1990) 2 Nos   [P-12]"
     assert item_caption(10, "Rupees", 1990, 0) == "10 Rupees (1990)"  # used to be blank
     assert item_caption(5, "Paise", 0, 3) == "5 Paise 3 Nos"  # used to read "5 Paise3 Nos"
@@ -29,7 +29,7 @@ def test_item_caption():
 
 
 def test_existing_thumbnail(tmp_path):
-    from Modules.grid_layout import existing_thumbnail
+    from modules.grid_layout import existing_thumbnail
     assert existing_thumbnail(str(tmp_path), "a.png") == ""
     (tmp_path / "thumb_a.png").write_bytes(b"x")
     assert existing_thumbnail(str(tmp_path), "a.png") == str(tmp_path / "thumb_a.png")

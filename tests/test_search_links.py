@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from Modules.search_links import (
+from modules.search_links import (
     banknote_ws_url,
     build_query,
     colnect_url,
@@ -58,7 +58,7 @@ def test_every_currency_country_in_real_db_resolves():
         pytest.skip("no Numis.db")
     with sqlite3.connect(db) as conn:
         names = [r[0] for r in conn.execute("SELECT DISTINCT trim(country) FROM Currencies")]
-    from Modules.search_links import _banknote_ws_index, _norm
+    from modules.search_links import _banknote_ws_index, _norm
     index = _banknote_ws_index()
     missing = [n for n in names if _norm(n) not in index]
     assert len(missing) <= 5, missing

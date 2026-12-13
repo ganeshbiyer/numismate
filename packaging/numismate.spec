@@ -3,7 +3,7 @@
 # Build:  pyinstaller --noconfirm packaging/numismate.spec
 # Output: dist/Numismate/  - a self-contained folder; run Numismate(.exe).
 #
-# contents_directory="." puts UI/, Resources/, App_Icons/ and the libraries
+# contents_directory="." puts ui/, resources/, app_icons/ and the libraries
 # beside the executable, so the app folder works exactly like a source
 # checkout: Numis.db, numis.ini, Backup/, .tmp/ and .webengine/ are created
 # next to the executable and nothing is written anywhere else.
@@ -26,7 +26,7 @@ def data_tree(folder):
         dirnames[:] = [d for d in dirnames if d != "__pycache__"]
         rel = os.path.relpath(dirpath, ROOT)
         parts = rel.split(os.sep)
-        personal = len(parts) >= 2 and parts[0] == "Resources" and parts[1] in PERSONAL
+        personal = len(parts) >= 2 and parts[0] == "resources" and parts[1] in PERSONAL
         for name in filenames:
             if personal and name != ".gitkeep":
                 continue
@@ -34,18 +34,18 @@ def data_tree(folder):
     return pairs
 
 
-datas = data_tree("UI") + data_tree("Resources") + data_tree("App_Icons")
+datas = data_tree("ui") + data_tree("resources") + data_tree("app_icons")
 datas += [
-    (os.path.join(ROOT, "Modules", "banknote_ws.json"), "Modules"),
+    (os.path.join(ROOT, "modules", "banknote_ws.json"), "modules"),
     (os.path.join(ROOT, "numis.ini.example"), "."),
     (os.path.join(ROOT, "LICENSE"), "."),
     (os.path.join(ROOT, "README.md"), "."),
 ]
 
 if sys.platform == "win32":
-    icon = os.path.join(ROOT, "App_Icons", "numis.ico")
+    icon = os.path.join(ROOT, "app_icons", "numis.ico")
 elif sys.platform == "darwin":
-    icon = os.path.join(ROOT, "App_Icons", "numis.png")
+    icon = os.path.join(ROOT, "app_icons", "numis.png")
 else:
     icon = None
 
@@ -56,7 +56,7 @@ a = Analysis(  # noqa: F821
     hiddenimports=["googlesearch"],
     # Optional document scanner extra and dev tools are not shipped.
     excludes=[
-        "cv2", "skimage", "Modules.scanner", "pytest", "mypy", "ruff", "tkinter",
+        "cv2", "skimage", "modules.scanner", "pytest", "mypy", "ruff", "tkinter",
         # Qt modules the app never imports (QtWebEngine needs Qml/Quick, so
         # those stay).
         "PyQt6.QtMultimedia", "PyQt6.QtQuick3D", "PyQt6.QtTest", "PyQt6.QtSensors",

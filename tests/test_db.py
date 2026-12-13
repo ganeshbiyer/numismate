@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from Modules import db  # noqa: E402
-from Modules.config import Config  # noqa: E402
+from modules import db  # noqa: E402
+from modules.config import Config  # noqa: E402
 
 
 # --------------------------------------------------------------------------
@@ -276,7 +276,7 @@ def test_backups_are_pruned(tmp_path, backup_dir):
 
 def test_app_writes_stay_in_app_folder():
     """Config, backups, temp and web cache paths all live in the app folder."""
-    from Modules.config import config
+    from modules.config import config
 
     base = Path(config.BASE_DIR).resolve()
     for attr in ("TMP_DIR", "WEBENGINE_DIR"):
@@ -285,20 +285,20 @@ def test_app_writes_stay_in_app_folder():
 
 
 def test_folder_settings_are_stored_relative_to_app_folder(tmp_path):
-    from Modules import config as cfg
+    from modules import config as cfg
 
     base = cfg._app_dir()
     assert cfg.to_stored_path(base) == "."
-    assert cfg.to_stored_path(os.path.join(base, "Resources")) == "Resources"
+    assert cfg.to_stored_path(os.path.join(base, "resources")) == "resources"
     outside = str(tmp_path)
     assert cfg.to_stored_path(outside) == os.path.normpath(outside)
     assert cfg.to_absolute_path(".", "x") == os.path.normpath(base)
-    assert cfg.to_absolute_path("Resources", "x") == os.path.join(base, "Resources")
+    assert cfg.to_absolute_path("resources", "x") == os.path.join(base, "resources")
     assert cfg.to_absolute_path("", "fallback") == "fallback"
 
 
 def test_obsolete_ini_keys_are_removed(tmp_path, monkeypatch):
-    import Modules.config as cfg
+    import modules.config as cfg
     monkeypatch.setattr(cfg, "_app_dir", lambda: str(tmp_path))
     (tmp_path / "numis.ini").write_text(
         "[General]\nDB_PATH=.\nTHEME_MODE=auto\nDEFAULT_THEME=Default\n"

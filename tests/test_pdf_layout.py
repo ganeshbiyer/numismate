@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from Modules.pdf_layout import needs_new_page, pages_needed, pdf_text
+from modules.pdf_layout import needs_new_page, pages_needed, pdf_text
 
 
 def test_page_count_rounds_up():
@@ -29,7 +29,7 @@ def test_pdf_text():
 
 
 def test_detail_lines_per_collection():
-    from Modules.pdf_layout import PDF_SPECS, detail_lines
+    from modules.pdf_layout import PDF_SPECS, detail_lines
     assert set(PDF_SPECS) == {"Currency", "Coin", "Postage"}
     coin = detail_lines("Coin", {"year": 2001, "denomination": 2.0, "currency": "Kronur",
                                  "grader": "NGC", "is_commemorative": "Y", "count": 3})
@@ -46,7 +46,7 @@ def test_detail_lines_per_collection():
 
 
 def test_zero_denomination_and_year_print_blank():
-    from Modules.pdf_layout import detail_lines
+    from modules.pdf_layout import detail_lines
     lines = detail_lines("Coin", {"year": 0, "denomination": 0, "currency": "X"})
     assert "Year: " in lines and "Denomination: " in lines
 
@@ -54,7 +54,7 @@ def test_zero_denomination_and_year_print_blank():
 def test_pdf_image_caps_resolution_and_writes_jpeg(tmp_path):
     from PIL import Image
 
-    from Modules.thumbnails import pdf_image
+    from modules.thumbnails import pdf_image
     src = tmp_path / "big.png"
     Image.new("RGBA", (4000, 2400), (200, 10, 10, 255)).save(src)
     out = tmp_path / "out.jpg"
