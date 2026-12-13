@@ -16,12 +16,12 @@ Backup/
 
 # Personal collection data (folders are kept via .gitkeep)
 Numis.db
-Resources/Currencies/*
-Resources/Coins/*
-Resources/Postages/*
-!Resources/Currencies/.gitkeep
-!Resources/Coins/.gitkeep
-!Resources/Postages/.gitkeep
+resources/Currencies/*
+resources/Coins/*
+resources/Postages/*
+!resources/Currencies/.gitkeep
+!resources/Coins/.gitkeep
+!resources/Postages/.gitkeep
 
 # Generated per machine by ./run.sh --install-desktop
 Numis.desktop
