@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pip-cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Files the app writes inside its own folder (never outside it)
+numis.ini
+numis.log*
+Backup/
+.tmp/
+.webengine/
+
+# Personal collection data (folders are kept via .gitkeep)
+Numis.db
+Resources/Currencies/*
+Resources/Coins/*
+Resources/Postages/*
+!Resources/Currencies/.gitkeep
+!Resources/Coins/.gitkeep
+!Resources/Postages/.gitkeep
+
+# Generated per machine by ./run.sh --install-desktop
+Numis.desktop
+
+# Build artefacts
+*.egg-info/
+build/
+dist/
+build/
+dist/
+.build-venv/
+smoke-result.txt
+Numis.desktop

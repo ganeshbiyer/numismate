@@ -1,0 +1,102 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "numismate"
+version = "1.0.0"
+description = "Numismatic and philatelic collection manager (PyQt6 desktop app)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# Source of truth for dependencies. requirements.txt pins the exact versions
+# tested by the author; keep the two in step when bumping.
+dependencies = [
+    "PyQt6>=6.5",
+    "PyQt6-WebEngine>=6.5",
+    "pandas>=2.0",
+    "Pillow>=10.0",
+    "pydantic>=2.0",
+    "fpdf2>=2.8",
+    "googlesearch-python>=1.2",
+]
+
+[project.optional-dependencies]
+# Document scanner (Modules/scanner.py) - not needed for normal use.
+scanner = [
+    "opencv-python>=4.8",
+    "numpy>=1.26",
+    "scikit-image>=0.22",
+]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.0",
+    "pytest>=7.0",
+]
+
+[tool.setuptools]
+# The app runs from its own folder (it keeps numis.ini, backups, etc. there),
+# so `pip install -e ".[dev]"` is used to install dependencies, not to
+# copy the app into site-packages.
+packages = ["Modules", "Widgets"]
+py-modules = ["numis"]
+
+[tool.ruff]
+# Python version targeted by the project.
+target-version = "py310"
+line-length = 100
+# Don't lint build/vendor artifacts.
+extend-exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "*.egg-info",
+]
+
+[tool.ruff.lint]
+# Run these rules by default (a sensible, conservative baseline).
+select = ["E", "F", "UP", "SIM", "BLE", "RUF", "I"]
+ignore = [
+    # Ruff's import sorting is opinionated; keep existing import style.
+    "I001",
+    # Executable-bit / shebang checks are environmental, not code defects.
+    "EXE002",
+    # Mutable class attributes are intentional shared state on the Globals
+    # singleton and the tree widget (not per-instance traps).
+    "RUF012",
+    # Top-level DB / file error handlers intentionally catch broadly.
+    "BLE001",
+    # Stylistic simplifications; not defects.
+    "SIM212",
+    "SIM300",
+    "SIM108",
+    # Unused unpacked-variable / duplicate-except edge cases in legacy code.
+    "RUF059",
+    "RUF005",
+]
+unfixable = ["F401", "F841"]
+
+[tool.ruff.lint.per-file-ignores]
+# numis.py switches to the app folder before importing modules that load
+# .ui files at import time.
+"numis.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["Modules", "Widgets"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+follow_imports = "normal"
+# Keep mypy strict-ish but pragmatic for a desktop GUI app.
+disallow_untyped_defs = true
+disallow_any_generics = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

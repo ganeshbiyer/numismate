@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numis &mdash; World Map</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+  #stage { position: relative; width: 100%; height: 100%; display: block; }
+  svg { width: 100%; height: 100%; display: block; }
+  .country { fill: #94a3b8; stroke: #ffffff; stroke-width: 0.6; cursor: pointer; vector-effect: non-scaling-stroke; }
+  .country:hover { fill: #cbd5e1; }
+  .country.selected { fill: #fbbf24; stroke: #b45309; stroke-width: 1.2; }
+  .country.colored { stroke: #ffffff; stroke-width: 0.9; }
+  #tooltip {
+    position: absolute; pointer-events: none; z-index: 20;
+    background: rgba(15, 23, 42, 0.9); color: #f8fafc;
+    padding: 4px 8px; border-radius: 4px; font-size: 12px; line-height: 1.3;
+    white-space: nowrap; border: 1px solid rgba(255,255,255,0.2); display: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+  }
+  #others {
+    position: absolute; right: 10px; bottom: 10px; z-index: 20; max-height: 45%;
+    overflow-y: auto; min-width: 170px; display: none;
+    background: rgba(15,23,42,0.8); color: #e2e8f0; font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 4px; padding: 6px 8px;
+  }
+  #others h4 { margin: 0 0 4px 0; font-size: 12px; color: #94a3b8; font-weight: 600; }
+  #others div.item { cursor: pointer; padding: 1px 0; }
+  #others div.item:hover { color: #fbbf24; }
+  #hint {
+    position: absolute; top: 10px; left: 10px; z-index: 20;
+    color: #94a3b8; font-size: 12px; pointer-events: none;
+    background: rgba(15,23,42,0.6); padding: 5px 9px; border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+</style>
+</head>
+<body>
+<div id="hint">Hover over a country &middot; Click to view its currencies</div>
+<div id="tooltip"></div>
+<div id="others"><h4>Not on the map</h4><div id="othersList"></div></div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 10 1000 415" preserveAspectRatio="xMidYMid meet">
+__SVG_PATHS__
+</svg>
+<script src="qwebchannel.js"></script>
+<script>
+(function () {
+  var svg = document.querySelector('svg');
+  var tooltip = document.getElementById('tooltip');
+  var current = null;
+  var counts = {};  // iso3 -> number of items
+  var noun = ["currency", "currencies"];  // [singular, plural] for the tooltip
+
+  // Interpolate between two RGB colors by t in [0,1] (avoids the green
+  // mid-point that linear HSL hue interpolation produces).
+  function rgbInterpolate(c0, c1, t) {
+    return {
+      r: Math.round(c0.r + (c1.r - c0.r) * t),
+      g: Math.round(c0.g + (c1.g - c0.g) * t),
+      b: Math.round(c0.b + (c1.b - c0.b) * t),
+    };
+  }
+
+  function rgbString(c) {
+    return "rgb(" + c.r + "," + c.g + "," + c.b + ")";
+  }
+
+  // Color scale: min-count -> saturated indigo, max-count -> saturated amber.
+  // Square-root scale so high-count outliers don't wash out the rest.
+  var MIN_RGB = { r: 99, g: 102, b: 241 };  // indigo-500, more saturated than slate
+  var MAX_RGB = { r: 234, g: 179, b: 8 };   // amber-400, richer than before
+
+  function colorForCount(count, maxCount) {
+    if (!count) return "#94a3b8";
+    var t = Math.sqrt(count) / Math.sqrt(maxCount || 1);
+    if (t > 1) t = 1;
+    if (t < 0) t = 0;
+    return rgbString(rgbInterpolate(MIN_RGB, MAX_RGB, t));
+  }
+
+  function findCountry(el) {
+    while (el && el !== svg) {
+      if (el.classList && el.classList.contains('country')) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function moveTip(evt, name, count) {
+    var label = name;
+    if (count != null) label += " &middot; <b>" + count + " " + (count === 1 ? noun[0] : noun[1]) + "</b>";
+    tooltip.innerHTML = label;
+    tooltip.style.display = 'block';
+    tooltip.style.left = (evt.pageX + 14) + 'px';
+    tooltip.style.top = (evt.pageY + 10) + 'px';
+  }
+
+  svg.addEventListener('mousemove', function (evt) {
+    var c = findCountry(evt.target);
+    if (c) {
+      if (c !== current) {
+        if (current) current.classList.remove('hover');
+        current = c;
+      }
+      var iso = c.getAttribute('id') || '';
+      moveTip(evt, c.getAttribute('data-name') || '', counts[iso] || 0);
+    } else {
+      tooltip.style.display = 'none';
+      if (current) { current.classList.remove('hover'); current = null; }
+    }
+  });
+
+  svg.addEventListener('mouseout', function () {
+    tooltip.style.display = 'none';
+    if (current) { current.classList.remove('hover'); current = null; }
+  });
+
+  svg.addEventListener('click', function (evt) {
+    var c = findCountry(evt.target);
+    if (!c) return;
+    if (current) current.classList.remove('hover');
+    current = c;
+    current.classList.add('selected');
+
+    var channel = window.channel;
+    if (channel && channel.objects && channel.objects.mapHandler) {
+      channel.objects.mapHandler.countrySelected(
+        c.getAttribute('id') || '',
+        c.getAttribute('data-name') || ''
+      );
+    }
+  });
+
+  // Apply a currency-count gradient to all countries.
+  // counts: object { iso3: number_of_currencies }
+  function notifyHost(code, name) {
+    var channel = window.channel;
+    if (channel && channel.objects && channel.objects.mapHandler) {
+      channel.objects.mapHandler.countrySelected(code, name);
+    }
+  }
+
+  // Countries with items but no shape on the map (historical states,
+  // unrecognised territories). Clicking one opens it like a map click.
+  function setOthers(list) {
+    var box = document.getElementById('others');
+    var ul = document.getElementById('othersList');
+    ul.innerHTML = '';
+    (list || []).forEach(function (pair) {
+      var d = document.createElement('div');
+      d.className = 'item';
+      d.textContent = pair[0] + ' (' + pair[1] + ')';
+      d.addEventListener('click', function () { notifyHost('', pair[0]); });
+      ul.appendChild(d);
+    });
+    box.style.display = (list && list.length) ? 'block' : 'none';
+  }
+
+  window.setCountryData = function (countryCounts, label, others) {
+    counts = countryCounts || {};
+    if (label && label.length === 2) noun = label;
+    setOthers(others);
+    var maxCount = 0;
+    for (var k in counts) {
+      if (counts[k] > maxCount) maxCount = counts[k];
+    }
+    document.querySelectorAll('path.country').forEach(function (p) {
+      var iso = p.getAttribute('id') || '';
+      var count = counts[iso];
+      p.classList.remove('selected', 'colored');
+      if (count != null && count > 0) {
+        p.style.fill = colorForCount(count, maxCount);
+        p.classList.add('colored');
+      } else {
+        p.style.fill = '#94a3b8';
+      }
+    });
+  };
+
+  // Back-compat: keep highlightCountries working (no-op now, color is driven by counts).
+  window.highlightCountries = function (codes) {
+    // Gradient colors are applied via setCountryData; nothing to do here.
+  };
+
+  // Bridge to Python: clicking a country notifies the host via QWebChannel.
+  try {
+    new QWebChannel(qt.webChannelTransport, function (channel) {
+      window.channel = channel;
+    });
+  } catch (e) {
+    console.warn("QWebChannel unavailable (country clicks disabled):", e);
+  }
+})();
+</script>
+</body>
+</html>

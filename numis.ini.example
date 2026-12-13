@@ -1,0 +1,8 @@
+; Copy to numis.ini, or just start the app: the Settings dialog creates it.
+; Folders inside the app folder are relative (. = the app folder).
+[General]
+DB_NAME=Numis.db
+DB_PATH=.
+RES_PATH=Resources
+FONT_SIZE=11
+IMAGE_RESIZE_PERCENT=40

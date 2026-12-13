@@ -1,0 +1,9 @@
+# Exact versions tested by the author (pyproject.toml lists the minimums).
+# Install: pip install -r requirements.txt
+PyQt6==6.12.1
+pyqt6-webengine==6.140.1
+pandas==2.3.3
+Pillow==13.0.0
+pydantic==2.14.2
+fpdf2==2.9.0
+googlesearch-python==1.3.0
